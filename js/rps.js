@@ -3,48 +3,57 @@ const Rock = "Rock";
 const Paper = "Paper";
 const Scissors = "Scissors";
 
-let humanScore = 0;
-let computerScore = 0;
+playGame();
 
-let computerChoice = getComputerChoice();
-console.log(`Computer chooses: ${computerChoice}`);
+function playGame() {
+  let humanScore = 0;
+  let computerScore = 0;
 
-let humanChoice = getHumanChoice();
-console.log(`Human chooses: ${humanChoice}`);
+  let roundCounter = 1;
+  while (roundCounter <= 5) {
+    let computerChoice = getComputerChoice();
+    console.log(`Computer chooses: ${computerChoice}`);
 
-playRound();
+    let humanChoice = getHumanChoice();
+    console.log(`Human chooses: ${humanChoice}`);
 
-function playRound() {
-  if (humanChoice === computerChoice) {
-    console.log(`It's a tie! Both competitors selected ${humanChoice}.`);
-    return;
+    playRound(humanChoice, computerChoice);
+    console.log(`Score:\n\tHuman: ${humanScore}\n\tComputer: ${computerScore}`);
+    roundCounter++;
   }
 
-  let humanWins = false;
-  switch (humanChoice) {
-    case Rock:
-      if (computerChoice === Scissors) {
-        humanWins = true;
-      }
-      break;
-    case Paper:
-      if (computerChoice === Rock) {
-        humanWins = true;
-      }
-      break;
-    default: // Scissors
-      if (computerChoice === Paper) {
-        humanWins = true;
-      }
-      break;
-  }
+  function playRound(humanChoice, computerChoice) {
+    if (humanChoice === computerChoice) {
+      console.log(`It's a tie! Both competitors selected ${humanChoice}.`);
+      return;
+    }
 
-  if (humanWins) {
-    humanScore += 1;
-    console.log(`You win! ${humanChoice} beats ${computerChoice}.`);
-  } else {
-    computerScore += 1;
-    console.log(`You lose! ${computerChoice} beats ${humanChoice}.`);
+    let humanWins = false;
+    switch (humanChoice) {
+      case Rock:
+        if (computerChoice === Scissors) {
+          humanWins = true;
+        }
+        break;
+      case Paper:
+        if (computerChoice === Rock) {
+          humanWins = true;
+        }
+        break;
+      default: // Scissors
+        if (computerChoice === Paper) {
+          humanWins = true;
+        }
+        break;
+    }
+
+    if (humanWins) {
+      humanScore += 1;
+      console.log(`You win! ${humanChoice} beats ${computerChoice}.`);
+    } else {
+      computerScore += 1;
+      console.log(`You lose! ${computerChoice} beats ${humanChoice}.`);
+    }
   }
 }
 
