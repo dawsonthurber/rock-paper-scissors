@@ -3,31 +3,54 @@ const Rock = "Rock";
 const Paper = "Paper";
 const Scissors = "Scissors";
 
-playGame();
+const buttonContainer = document.querySelector(".buttonContainer");
+const resultsContainer = document.querySelector(".resultsContainer");
+const scoreContainer = document.querySelector(".scoreContainer");
+let computerScore;
+let humanScore;
 
-function playGame() {
-  let humanScore = 0;
-  let computerScore = 0;
+initializeGame();
 
-  let roundCounter = 1;
-  while (roundCounter <= 5) {
-    let computerChoice = getComputerChoice();
-    console.log(`Computer chooses: ${computerChoice}`);
-
-    let humanChoice = getHumanChoice();
-    console.log(`Human chooses: ${humanChoice}`);
-
-    playRound(humanChoice, computerChoice);
-    console.log(`Score:\n\tHuman: ${humanScore}\n\tComputer: ${computerScore}`);
-    roundCounter++;
+buttonContainer.addEventListener("click", (e) => {
+  const computerChoice = getComputerChoice();
+  switch (e.target.id) {
+    case "rock":
+      playRound(Rock, computerChoice);
+      break;
+    case "paper":
+      playRound(Paper, computerChoice);
+      break;
+    case "scissors":
+      playRound(Scissors, computerChoice);
+      break;
+    case "reset":
+      resetGame();
+      break;
   }
+});
 
-  function playRound(humanChoice, computerChoice) {
-    if (humanChoice === computerChoice) {
-      console.log(`It's a tie! Both competitors selected ${humanChoice}.`);
-      return;
-    }
+function initializeGame() {
+  addButtons("rock", "paper", "scissors");
 
+  computerScore = 0;
+  humanScore = 0;
+
+  const score = document.createElement("p");
+  score.style.fontWeight = "bold";
+  scoreContainer.appendChild(score);
+}
+
+function resetGame() {
+  clearButtonContainer();
+  clearResultsContainer();
+  clearScoreContainer();
+  initializeGame();
+}
+
+function playRound(humanChoice, computerChoice) {
+  if (humanChoice === computerChoice) {
+    logResult(`It's a tie! Both competitors selected ${humanChoice}.`);
+  } else {
     let humanWins = false;
     switch (humanChoice) {
       case Rock:
@@ -48,13 +71,19 @@ function playGame() {
     }
 
     if (humanWins) {
+      logResult(
+        `It's a Win!\nYou: ${humanChoice}\nComputer: ${computerChoice}`
+      );
       humanScore += 1;
-      console.log(`You win! ${humanChoice} beats ${computerChoice}.`);
     } else {
+      logResult(
+        `It's a Loss!\nYou: ${humanChoice}\nComputer: ${computerChoice}`
+      );
       computerScore += 1;
-      console.log(`You lose! ${computerChoice} beats ${humanChoice}.`);
     }
   }
+
+  logScore();
 }
 
 function getComputerChoice() {
@@ -70,18 +99,55 @@ function getComputerChoice() {
   }
 }
 
-function getHumanChoice() {
-  const humanChoice = prompt(
-    `Please choose "${Rock}", "${Paper}" or "${Scissors}".`
-  );
-  let cleanedHumanChoice = humanChoice.toLowerCase().trim();
+function logResult(resultText) {
+  const result = document.createElement("p");
+  result.innerText = resultText;
+  resultsContainer.appendChild(result);
+}
 
-  switch (cleanedHumanChoice) {
-    case "rock":
-      return Rock;
-    case "paper":
-      return Paper;
-    default:
-      return Scissors;
+function logScore() {
+  const score = scoreContainer.querySelector("p");
+  if (humanScore === 5 || computerScore === 5) {
+    setGameOver(score);
+  } else {
+    score.innerText = `Score! You: ${humanScore} Computer: ${computerScore}`;
   }
+}
+
+function setGameOver(score) {
+  clearButtonContainer();
+  addButtons("reset");
+  let gameResult = humanScore > computerScore ? "You win!" : "You lose!";
+  score.innerText = `Game over, ${gameResult}\nYou: ${humanScore}\nComputer: ${computerScore}`;
+}
+
+function addButtons() {
+  if (arguments.length === 0) {
+    return;
+  }
+
+  const buttons = Array.of(...arguments);
+  buttons.map((button) => {
+    buttonContainer.appendChild(createButton(button));
+  });
+}
+
+function createButton(id) {
+  const button = document.createElement("button");
+  button.id = id;
+  button.innerText = `${id.slice(0, 1).toUpperCase()}${id.slice(1)}`;
+
+  return button;
+}
+
+function clearButtonContainer() {
+  buttonContainer.querySelectorAll("button").forEach((child) => child.remove());
+}
+
+function clearResultsContainer() {
+  resultsContainer.querySelectorAll("p").forEach((child) => child.remove());
+}
+
+function clearScoreContainer() {
+  scoreContainer.querySelectorAll("p").forEach((child) => child.remove());
 }
